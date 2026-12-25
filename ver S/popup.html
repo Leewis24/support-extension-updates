@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>帮手</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 300px;
+      font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #ffffff;
+      color: #303133;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+      color: #fff;
+    }
+    .header .title {
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .header .status-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.25);
+    }
+
+    /* ===== CONTENT ===== */
+    .content { padding: 8px 14px 12px; }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 38px;
+    }
+    .item-label {
+      font-size: 13px;
+      color: #303133;
+    }
+
+    .divider {
+      height: 1px;
+      background: #ebeef5;
+      margin: 6px 0;
+    }
+
+    /* ===== INPUT BOX ===== */
+    .input-box {
+      width: 60px;
+      height: 26px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 12px;
+      color: #303133;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-box:focus { border-color: #1890ff; }
+
+    /* License Key row */
+    .license-row {
+      display: none;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 5px 0 7px;
+    }
+    .license-row.visible { display: flex; }
+    #licenseKeyInput {
+      width: 50%;
+      height: 26px;
+      padding: 0 8px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      font-size: 12px;
+      outline: none;
+    }
+    #licenseKeyInput:focus { border-color: #1890ff; }
+    #verifyLicenseBtn {
+      height: 26px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 4px;
+      background: #1890ff;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* ===== SWITCH ===== */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: 0.3s;
+      border-radius: 22px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .slider { background-color: #1890ff; }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      border-top: 1px solid #ebeef5;
+      font-size: 12px;
+      color: #909399;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #67c23a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <div class="header">
+    <span class="title">🐳 帮手 S</span>
+    <span class="status-badge" id="headerStatus">OFFLINE</span>
+  </div>
+
+  <!-- ===== CONTENT ===== -->
+  <div class="content">
+
+    <!-- 状态 -->
+    <div class="item-row">
+      <span class="item-label">⚡ 状态</span>
+      <label class="switch">
+        <input type="checkbox" id="statusOnline">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- License Key -->
+    <div class="license-row" id="licenseRow">
+      <input type="text" id="licenseKeyInput" placeholder="Key" autocomplete="off">
+      <button type="button" id="verifyLicenseBtn">OK</button>
+    </div>
+
+    <!-- 锁单 -->
+    <div class="item-row">
+      <span class="item-label">🔒 锁单</span>
+      <label class="switch">
+        <input type="checkbox" id="lockOrder">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- 批量锁定 (Ctrl + Alt + 7) -->
+    <div class="item-row">
+      <span class="item-label">📦 批量锁定</span>
+      <label class="switch">
+        <input type="checkbox" id="batchLockEnabled">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- 维持单量 (Ctrl + Alt + 2) -->
+    <div class="item-row">
+      <span class="item-label">📊 维持单量</span>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <input type="text" id="zcr" class="input-box" placeholder="zcr" style="width:65px; text-align:left; padding:0 6px;">
+        <input type="number" id="dl" class="input-box" placeholder="dl" min="0" step="1" style="width:42px;">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 会员备注 -->
+    <div class="item-row">
+      <span class="item-label">📝 会员备注</span>
+      <label class="switch">
+        <input type="checkbox" id="memberRemark">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- 操作备注[自动] -->
+    <div class="item-row">
+      <span class="item-label">🤖 操作备注[自动]</span>
+      <label class="switch">
+        <input type="checkbox" id="skipAutoRemark">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- 高亮 (Ctrl + Alt + L) -->
+    <div class="item-row">
+      <span class="item-label">🎨 高亮</span>
+      <label class="switch">
+        <input type="checkbox" id="highlightEnabled">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 提款金额 min ~ max -->
+    <div class="item-row">
+      <span class="item-label">💰 [提款金额]</span>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <input type="number" id="minAmount" class="input-box" placeholder="≥" style="width:46px;">
+        <span style="font-weight:bold; color:#1890ff;">~</span>
+        <input type="number" id="maxAmount" class="input-box" placeholder="≤" style="width:46px;">
+      </div>
+    </div>
+
+    <!-- 自动查询 -->
+    <div class="item-row">
+      <span class="item-label">⏱️ 自动查询 (秒)</span>
+      <input type="number" id="autoSearchInterval" class="input-box" placeholder="0">
+    </div>
+
+    <!-- 代付渠道 (Ctrl + Alt + 8) -->
+    <div class="item-row">
+      <span class="item-label">💳 代付渠道</span>
+      <input type="text" id="autoPayoutChannel" class="input-box" placeholder="渠道名称" style="width:105px; text-align:left; padding:0 6px;">
+    </div>
+
+    <!-- 自动代付时间 (Ctrl + Alt + 9) -->
+    <div class="item-row">
+      <span class="item-label">⏳ 自动代付 (秒)</span>
+      <input type="number" id="autoTimePayoutSec" class="input-box" placeholder="0" min="0" step="1">
+    </div>
+
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <div class="footer">
+    <span class="dot" id="footerDot"></span>
+    <span id="footerText">离线</span>
+  </div>
+
+  <script src="license.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
